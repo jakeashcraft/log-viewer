@@ -71,8 +71,8 @@ after(async () => {
   if (temporaryDirectory) await fs.rm(temporaryDirectory, { recursive: true, force: true });
 });
 
-async function withPage(run, { filename = 'index.html', httpOrigin = false, viewport = { width: 1512, height: 982 } } = {}) {
-  const context = await browser.newContext({ viewport, timezoneId: 'UTC', locale: 'en-US' });
+async function withPage(run, { filename = 'index.html', httpOrigin = false, viewport = { width: 1512, height: 982 }, timezoneId = 'UTC' } = {}) {
+  const context = await browser.newContext({ viewport, timezoneId, locale: 'en-US' });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -155,6 +155,42 @@ test('the standalone HTML opens directly without companion assets', { timeout: 3
     await expectCount(page, 4);
     assert.ok((await firstMessage(page)).length > 0);
   }, { filename: 'log-viewer.html' });
+});
+
+test('date range defaults to the file bounds in local time without dropping fractional endpoints', { timeout: 30_000 }, async () => {
+  await withPage(async page => {
+    const records = [
+      { Timestamp: '2026-12-05T07:02:34.9876543Z', MessageTemplate: 'Latest event' },
+      { Timestamp: '2026-12-05T06:01:12.1234567Z', MessageTemplate: 'Earliest event' },
+      { MessageTemplate: 'Event without a timestamp' },
+    ];
+    await loadFixture(page, records);
+    await page.locator('#date-toggle').click();
+    assert.equal(await page.locator('#date-from').inputValue(), '2026-12-04T23:01:12.123');
+    assert.equal(await page.locator('#date-to').inputValue(), '2026-12-05T00:02:34.987');
+    assert.equal(await page.locator('#date-from').evaluate(input => input.validity.stepMismatch), false);
+    assert.equal(await page.locator('#date-to').evaluate(input => input.validity.stepMismatch), false);
+    await expectCount(page, 3);
+
+    await page.locator('#date-from').fill('2026-12-04T23:01:13.123');
+    await expectCount(page, 1);
+    assert.match(await page.locator('#event-rows').textContent(), /Latest event/);
+    await page.locator('#clear-date').click();
+    await expectCount(page, 3);
+    assert.equal(await page.locator('#date-from').inputValue(), '');
+    assert.equal(await page.locator('#date-to').inputValue(), '');
+
+    await loadFixture(page, [{ Timestamp: '2026-12-08T19:10:20.456+02:00', MessageTemplate: 'Another file' }]);
+    assert.equal(await page.locator('#date-from').inputValue(), '2026-12-08T10:10:20.456');
+    assert.equal(await page.locator('#date-to').inputValue(), '2026-12-08T10:10:20.456');
+
+    await loadFixture(page, [{ Timestamp: 'invalid', MessageTemplate: 'No valid timestamp' }]);
+    assert.equal(await page.locator('#date-from').inputValue(), '');
+    assert.equal(await page.locator('#date-to').inputValue(), '');
+    await loadFixture(page, []);
+    assert.equal(await page.locator('#date-from').inputValue(), '');
+    assert.equal(await page.locator('#date-to').inputValue(), '');
+  }, { filename: 'log-viewer.html', timezoneId: 'America/Boise' });
 });
 
 test('source, property, exception, keyword, and inclusive date filters compose correctly', { timeout: 30_000 }, async () => {

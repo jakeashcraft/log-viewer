@@ -1,4 +1,4 @@
-# Trace — Serilog log viewer
+# Trace - Serilog log viewer
 
 A quiet, dark workspace for exploring Serilog JSON logs. Runs locally in a browser on macOS or Windows, with no installation, account, server, or internet connection required.
 
@@ -14,7 +14,7 @@ The welcome screen includes **Explore a sample log**, a small synthetic example 
 
 - Click a level total, or use **All levels**, to filter the selected file. Totals always describe the entire file; the Events badge and footer reflect the active filters.
 - Search matches literal text, without case sensitivity, across rendered messages, exceptions, templates, and properties.
-- **Date range** accepts inclusive start/end date and time bounds in your browser's local time zone. Entries with unknown timestamps are shown last and excluded by active date filters.
+- **Date range** starts with the earliest and latest valid timestamps in the selected file, in your browser's local time zone, including milliseconds. Editing either bound activates the inclusive date filter. Entries with unknown timestamps are shown last and excluded by active date filters; files without valid timestamps leave the fields empty.
 - **Filters** adds an exact source filter, property name/value filter, and **With exceptions**. Select a property without a value to find events containing that property. Nested property paths are available; values use case-insensitive substring matching.
 - Choose newest first, oldest first, or original file order. Results are paginated at 100 events per page; search and filtering cover every loaded entry.
 - Click an event to see its message, colored exception stack, properties, and original JSON. The wrap button expands long messages in the list.

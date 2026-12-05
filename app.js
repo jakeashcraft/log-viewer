@@ -60,6 +60,12 @@
   function displayDate(entry) {
     return Number.isFinite(entry.time) ? dateFormat.format(new Date(entry.time)) : 'Unknown date';
   }
+  function localDateTimeValue(time) {
+    if (!Number.isFinite(time)) return '';
+    const date = new Date(time);
+    const pad = (value, width = 2) => String(value).padStart(width, '0');
+    return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
+  }
   function displayTime(entry) {
     if (!Number.isFinite(entry.time)) return '—';
     return clockFormat.format(new Date(entry.time));
@@ -371,6 +377,9 @@
       const times = state.entries.map(entry => entry.time).filter(Number.isFinite);
       let min = Infinity, max = -Infinity;
       for (const time of times) { if (time < min) min = time; if (time > max) max = time; }
+      // Prefill the full range; only an edit activates filtering, preserving undated events.
+      $('date-from').value = localDateTimeValue(min);
+      $('date-to').value = localDateTimeValue(max);
       const dateRange = times.length ? dateFormat.format(min) + (dateFormat.format(min) !== dateFormat.format(max) ? ' – ' + dateFormat.format(max) : '') : 'No timestamps';
       $('file-meta').textContent = number.format(state.entries.length) + ' events · ' + fileSize(record.file.size) + ' · ' + dateRange;
       const isCompact = state.entries.some(entry => Object.hasOwn(entry.raw, '@t'));
