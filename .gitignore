@@ -1,0 +1,27 @@
+# Dependencies and packaged extensions
+node_modules/
+*.vsix
+
+# Generated output, test hosts, and local scratch
+coverage/
+.vscode-test/
+tmp/
+out/
+dist/
+logs/
+.superpowers/
+.worktrees/
+*.log
+
+# OS files and local secrets
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+
+# Keep shared VS Code development configuration
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
+

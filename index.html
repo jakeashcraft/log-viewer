@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A private, offline viewer for Serilog JSON logs.">
+  <title>Trace — Log viewer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c75ed'/%3E%3Cpath d='M8 11h16M8 16h12M8 21h8' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="app-header">
+      <a class="brand" href="#" id="home-link" aria-label="Trace home"><span class="brand-mark" data-icon="logo"></span><span>Trace</span></a>
+      <span class="header-divider"></span><span class="header-label">Log viewer</span>
+      <div class="header-actions"><span class="local-badge"><span class="status-dot"></span> Local workspace</span><button class="button subtle" data-action="folder"><span data-icon="folder"></span>Open folder</button><button class="button primary" data-action="file"><span data-icon="plus"></span>Open file</button></div>
+    </header>
+    <div class="app-body">
+      <aside class="sidebar" id="sidebar" aria-label="Log files" hidden>
+        <div class="sidebar-heading"><span>EXPLORER</span><button class="icon-button" id="hide-sidebar" title="Hide file explorer" aria-label="Hide file explorer"><span data-icon="panel"></span></button></div>
+        <div class="folder-heading"><span data-icon="folder-open"></span><span id="folder-name">Logs</span><span class="count-badge" id="file-count">0</span></div>
+        <label class="file-search"><span data-icon="search"></span><input id="file-search" type="search" placeholder="Find a file…" aria-label="Find a file"></label>
+        <nav class="file-list" id="file-list" aria-label="Files in folder"></nav>
+        <div class="sidebar-bottom"><span data-icon="shield"></span><div>Only on your computer<small>Your logs never leave this browser.</small></div></div>
+      </aside>
+      <main class="main" id="main">
+        <section class="welcome" id="welcome">
+          <div class="welcome-content">
+            <div class="welcome-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-card back"></div><div class="art-card front"><div class="art-card-top"><span class="art-dot"></span><span class="art-line short"></span><span class="art-mini">JSON</span></div><div class="art-row"><i></i><span></span><b></b></div><div class="art-row"><i></i><span></span><b></b></div><div class="art-row error"><i></i><span></span><b></b></div><div class="art-row"><i></i><span></span><b></b></div><div class="art-row warning"><i></i><span></span><b></b></div></div><span class="art-spark" data-icon="search"></span></div>
+            <span class="eyebrow">LESS NOISE. MORE CONTEXT.</span>
+            <h1>Make sense of your logs.</h1>
+            <p class="welcome-description">A clear view of every event, from the first trace to the last exception.<br>Open your Serilog files and find what matters.</p>
+            <div class="drop-card" id="drop-card"><span class="drop-icon" data-icon="upload"></span><h2>Drop your logs here</h2><p>JSON, JSONL, CLEF, or structured .log files</p><div class="welcome-buttons"><button class="button primary" data-action="file"><span data-icon="file"></span>Open file</button><button class="button" data-action="folder"><span data-icon="folder"></span>Open folder</button></div><span class="drop-hint">or drag in a file or folder</span></div>
+            <button class="demo-link" id="load-demo">Just looking around? <span>Explore a sample log <span data-icon="arrow-right"></span></span></button>
+            <div class="welcome-features"><span><span data-icon="search"></span>Find any event</span><span><span data-icon="braces"></span>See the full context</span><span><span data-icon="shield"></span>Private by default</span></div>
+          </div>
+          <div class="welcome-footer">Built for Serilog. Made for focus.<span>No setup. No uploads. Just your logs.</span></div>
+        </section>
+        <section class="workspace" id="workspace" hidden aria-label="Log explorer">
+          <div class="workspace-top"><div class="breadcrumbs"><button id="show-sidebar" class="icon-button" title="Show file explorer" aria-label="Show file explorer" hidden><span data-icon="panel"></span></button><span data-icon="folder"></span><span id="breadcrumb-folder">Workspace</span><span data-icon="chevron-right"></span><span id="breadcrumb-file"></span></div><span class="file-format" id="format-label">SERILOG JSON</span></div>
+          <div class="page-heading"><div><h1 id="filename">Log explorer</h1><p id="file-meta"></p></div><div class="file-state"><span class="status-dot"></span><span id="file-state-text">Read locally</span></div></div>
+          <div class="stats" id="stats" aria-label="Entry counts by level"></div>
+          <div class="explorer-heading"><div class="section-title"><span data-icon="list"></span>Events<span id="matching-badge" class="count-badge">0</span></div><div class="explorer-actions"><label class="sort-label"><span data-icon="sort"></span><select id="sort-order" aria-label="Sort entries"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="file">File order</option></select></label><button class="icon-button" id="wrap-toggle" title="Wrap log messages" aria-label="Wrap log messages" aria-pressed="false"><span data-icon="wrap"></span></button></div></div>
+          <div class="toolbar"><label class="search-box"><span data-icon="search"></span><input type="search" id="search" placeholder="Search messages, exceptions, properties…" autocomplete="off" aria-label="Search logs"><kbd id="search-shortcut">⌘ K</kbd></label><div class="filter-buttons"><div class="popover-anchor"><button class="button filter-button" id="date-toggle" aria-expanded="false" aria-controls="date-popover"><span data-icon="calendar"></span><span id="date-label">Date range</span></button><div class="popover date-popover" id="date-popover" hidden><div class="popover-title">Date & time range<button class="icon-button" data-close="date-popover" aria-label="Close date filter"><span data-icon="x"></span></button></div><p class="muted small" id="date-zone"></p><label>From<input type="datetime-local" id="date-from" step="1"></label><label>To<input type="datetime-local" id="date-to" step="1"></label><p id="date-error" class="validation-message" hidden>End time must be after start time.</p><button class="text-button" id="clear-date">Clear dates</button></div></div><label class="level-select button"><span data-icon="levels"></span><select id="level-filter" aria-label="Filter by level"><option value="">All levels</option><option>Fatal</option><option>Error</option><option>Warning</option><option>Information</option><option>Debug</option><option>Verbose</option><option>Unknown</option></select><span data-icon="chevron-down"></span></label><button class="button filter-button" id="filters-toggle" aria-expanded="false" aria-controls="advanced-filters"><span data-icon="filter"></span>Filters<span id="filter-count" class="filter-count" hidden></span></button></div></div>
+          <div class="advanced-filters" id="advanced-filters" hidden><label>Source<select id="source-filter"><option value="">All sources</option></select></label><label>Property<select id="property-key"><option value="">Any property</option></select></label><label class="property-value-label">Contains<input type="search" id="property-value" placeholder="Property value…" disabled></label><label class="checkbox-label"><input type="checkbox" id="exceptions-only">With exceptions</label></div>
+          <div id="active-filters" class="active-filters" hidden><span id="active-filter-description"></span><button class="text-button" id="clear-filters">Clear all filters<span data-icon="x"></span></button></div>
+          <details class="parse-notice" id="parse-notice" hidden><summary><span data-icon="warning"></span><span id="parse-notice-text"></span><span class="notice-more">View details</span></summary><ul id="parse-issues"></ul></details>
+          <div class="event-area" id="event-area"><div class="event-list-panel"><div class="table-scroll" id="table-scroll"><table class="event-table" id="event-table"><thead><tr><th class="time-col">TIME <span id="time-zone-label"></span></th><th class="level-col">LEVEL</th><th>MESSAGE</th><th class="source-col">SOURCE</th><th class="row-end"><span class="sr-only">Open details</span></th></tr></thead><tbody id="event-rows"></tbody></table><div class="list-empty" id="list-empty" hidden><span data-icon="search"></span><h3>No matching events</h3><p>Try a different search or adjust your filters.</p><button class="button" id="empty-clear">Clear filters</button></div><div class="loading-state" id="loading-state" hidden><span class="spinner"></span><span>Reading your log…</span></div></div><footer class="list-footer"><span id="result-count" role="status" aria-live="polite">0 events</span><div class="pagination"><button class="icon-button" id="prev-page" aria-label="Previous page"><span data-icon="chevron-left"></span></button><span id="page-label">Page 1 of 1</span><button class="icon-button" id="next-page" aria-label="Next page"><span data-icon="chevron-right"></span></button></div></footer></div>
+          <aside class="inspector" id="inspector" aria-label="Event details" hidden><div class="inspector-heading"><span>Event details</span><div><button class="icon-button" id="previous-event" aria-label="Previous event" title="Previous event"><span data-icon="arrow-up"></span></button><button class="icon-button" id="next-event" aria-label="Next event" title="Next event"><span data-icon="arrow-down"></span></button><button class="icon-button" id="close-inspector" aria-label="Close event details" title="Close (Esc)"><span data-icon="x"></span></button></div></div><div class="inspector-tabs" role="tablist" aria-label="Event view"><button role="tab" id="details-tab" aria-selected="true" aria-controls="details-view">Details</button><button role="tab" id="raw-tab" aria-selected="false" aria-controls="raw-view" tabindex="-1">Raw JSON</button><span id="entry-line"></span></div><div class="inspector-body"><div id="details-view" role="tabpanel" aria-labelledby="details-tab"><div id="detail-meta" class="detail-meta"></div><section class="detail-section"><div class="detail-section-heading"><h3>MESSAGE</h3><button class="copy-button" id="copy-message" title="Copy message without stack trace"><span data-icon="copy"></span>Copy message</button></div><pre id="detail-message" class="message-content"></pre></section><section class="detail-section exception-section" id="exception-section" hidden><div class="detail-section-heading"><h3><span data-icon="warning"></span>EXCEPTION</h3><span class="small muted">stack trace</span></div><pre id="detail-exception" class="exception-content"></pre></section><section class="detail-section"><div class="detail-section-heading"><h3>PROPERTIES</h3><span class="count-badge" id="property-count"></span></div><dl id="detail-properties" class="properties"></dl></section></div><div id="raw-view" role="tabpanel" aria-labelledby="raw-tab" hidden><div class="detail-section-heading"><h3>ORIGINAL EVENT</h3><button class="copy-button" id="copy-json"><span data-icon="copy"></span>Copy JSON</button></div><pre id="detail-raw" class="raw-content"></pre></div></div><div class="inspector-footer"><button class="button full-width" id="copy-full"><span data-icon="copy"></span>Copy message + stack trace</button></div></aside></div>
+        </section>
+      </main>
+    </div>
+    <footer class="app-status"><span><span class="status-dot"></span><span id="status-text">Ready when you are</span></span><span id="status-right"><span data-icon="lock"></span>100% local</span></footer>
+  </div>
+  <input id="file-input" type="file" accept=".json,.jsonl,.ndjson,.log,.txt,.clef" multiple hidden>
+  <input id="folder-input" type="file" webkitdirectory multiple hidden>
+  <div class="drop-overlay" id="drop-overlay" hidden><span data-icon="upload"></span><h2>Drop to open</h2><p>Files and folders stay on your computer.</p></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span data-icon="check"></span><span id="toast-text"></span></div>
+  <dialog id="copy-dialog"><h2>Copy text</h2><p>Your browser couldn't access the clipboard. Select and copy the text below.</p><textarea id="copy-fallback" aria-label="Text to copy" readonly></textarea><button class="button primary" id="close-copy-dialog">Done</button></dialog>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
